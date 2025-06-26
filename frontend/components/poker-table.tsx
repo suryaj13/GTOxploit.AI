@@ -9,14 +9,27 @@ import PlayingCard from "@/components/playing-card"
 import PlayerPosition from "@/components/player-position"
 import ActionButtons from "@/components/action-buttons"
 import AIAssistant from "@/components/ai-assistant"
+import ActionHistory from "@/components/action-history"
 
 export default function PokerTable() {
-  const { gameState, dispatch } = useGame()
+  const { gameState, dispatch, startHand } = useGame()
   const [showAssistant, setShowAssistant] = useState(false)
 
   const toggleAssistant = () => {
     setShowAssistant(!showAssistant)
     dispatch({ type: "TOGGLE_AI_ASSISTANT" })
+  }
+
+  const handleNewHand = async () => {
+    try {
+      await startHand()
+    } catch (error) {
+      console.error('Failed to start new hand:', error)
+    }
+  }
+
+  const handleResetGame = () => {
+    dispatch({ type: "RESET_GAME" })
   }
 
   return (
@@ -53,10 +66,20 @@ export default function PokerTable() {
           </Button>
           <Button
             variant="outline"
+            onClick={handleNewHand}
+            disabled={gameState.isLoading}
             className="bg-gray-900/80 text-white border-gray-700 hover:border-orange-500 transition-all duration-300"
           >
             <RotateCcw className="h-4 w-4 mr-2" />
             New Hand
+          </Button>
+          <Button
+            variant="outline"
+            onClick={handleResetGame}
+            className="bg-red-900/80 text-white border-red-700 hover:border-red-500 transition-all duration-300"
+          >
+            <RotateCcw className="h-4 w-4 mr-2" />
+            Reset Game
           </Button>
         </div>
       </div>
@@ -67,7 +90,7 @@ export default function PokerTable() {
           {/* Poker Table */}
           <div className="relative">
             {/* Table Background */}
-            <div className="w-full h-[600px] bg-gradient-to-br from-gray-900 via-black to-gray-900 rounded-full border-4 border-gray-800 shadow-2xl relative overflow-hidden">
+            <div className="w-full h-[800px] bg-gradient-to-br from-gray-900 via-black to-gray-900 rounded-full border-4 border-gray-800 shadow-2xl relative overflow-hidden">
               {/* Subtle inner glow */}
               <div className="absolute inset-4 rounded-full border border-gray-700/30"></div>
 
@@ -112,12 +135,14 @@ export default function PokerTable() {
           </div>
         </div>
 
-        {/* AI Assistant Sidebar */}
-        {showAssistant && (
-          <div className="w-80">
-            <AIAssistant />
-          </div>
-        )}
+        {/* Right Sidebar */}
+        <div className="w-80 space-y-6">
+          {/* Action History */}
+          <ActionHistory />
+          
+          {/* AI Assistant */}
+          {showAssistant && <AIAssistant />}
+        </div>
       </div>
     </div>
   )

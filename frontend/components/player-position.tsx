@@ -73,8 +73,8 @@ export default function PlayerPosition({
   dealerPosition,
 }: PlayerPositionProps) {
   const angle = (position / totalPlayers) * 2 * Math.PI - Math.PI / 2
-  const radiusX = 280
-  const radiusY = 200
+  const radiusX = 360  // Increased from 280
+  const radiusY = 260  // Increased from 200
   const x = Math.cos(angle) * radiusX
   const y = Math.sin(angle) * radiusY
 
@@ -91,7 +91,7 @@ export default function PlayerPosition({
       }}
     >
       <Card
-        className={`p-4 min-w-[150px] backdrop-blur-sm transition-all duration-300 ${
+        className={`p-3 min-w-[140px] max-w-[160px] backdrop-blur-sm transition-all duration-300 ${
           isCurrentPlayer
             ? "bg-orange-500/20 border-orange-500 glow-ruby-orange"
             : player.isFolded
@@ -142,11 +142,13 @@ export default function PlayerPosition({
           {player.cards.length > 0 ? (
             player.cards.map((card, index) => (
               <div key={index} className="scale-75">
-                {player.isBot && !player.isFolded ? (
+                {player.isBot ? (
+                  // Always hide bot cards - this is poker!
                   <div className="w-12 h-18 bg-gray-800 rounded-lg border border-gray-600 flex items-center justify-center">
                     <div className="w-8 h-12 bg-gray-700 rounded border border-gray-600"></div>
                   </div>
                 ) : (
+                  // Only show human player's cards
                   <PlayingCard card={card} />
                 )}
               </div>
