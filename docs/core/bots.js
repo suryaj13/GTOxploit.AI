@@ -107,7 +107,7 @@ export function policy(s, hole, prof, cands = candidates(s, prof)) {
   }
   // facing a bet
   const b = L.owe / Math.max(1, P - L.owe); // bet as a fraction of the pot before it
-  const thr = prof.call === "mdf" ? Math.min(0.85, b / (1 + b) + 0.12) : prof.call + prof.sens * (b - 0.6);
+  const thr = prof.call === "mdf" ? Math.max(0.12, Math.min(0.8, b / (1 + b) - 0.06 + 0.12 * (s.street === 3))) : prof.call + prof.sens * (b - 0.6) + 0.08 * (s.street === 3) - 0.06;
   let pRaise = sig(e - prof.raise) + (e < 0.35 ? prof.raiseBluff : 0);
   pRaise = Math.min(0.95, pRaise);
   const pCall = (1 - pRaise) * sig(e - thr);

@@ -1,251 +1,76 @@
-# GTOxploit.AI
+# GTOxploit
 
-A sophisticated heads-up poker training platform designed to help players master GTO (Game Theory Optimal) and exploitative strategies through AI-powered coaching and gameplay.
+**Find out how you actually play poker, and how to beat everyone else.** Play heads-up against five player types. GTOxploit derives your strategy from your hands, grades every decision against the opponent's *exact* range, and ranks your leaks by what they cost in bb/100. Then a CFR solver **node-locks** any opponent, you included, and solves for the maximum-exploit line.
 
-## 🎯 Overview
+**[▶ open it live](https://suryaj13.github.io/GTOxploit.AI/)** · runs entirely in your browser · no account, no server
 
-GTOxploit.AI is a modern poker training application that provides:
-- **Heads-up poker gameplay** against AI opponents with different playing styles
-- **Real-time AI coaching** and strategy analysis
-- **Multiple bot personalities** (Tight-Aggressive, Loose-Aggressive, GTO Pro, etc.)
-- **Professional poker interface** with modern card design and smooth animations
-- **Action history tracking** to analyze gameplay patterns
+![your profile after 300 hands](assets/profile.png)
 
-## 🚀 Features
+## What you can do
 
-### Core Gameplay
-- **Heads-up No-Limit Hold'em** poker simulation
-- **5 distinct AI opponents** with unique playing styles:
-  - **Tight-Passive (Nit)**: Conservative, easy to bluff
-  - **Loose-Passive (Calling Station)**: Calls frequently, never bluffs
-  - **Tight-Aggressive (TAG)**: Selective but aggressive
-  - **Loose-Aggressive (LAG/Maniac)**: Many hands with constant pressure
-  - **GTO Pro**: Mathematically optimal balanced play
+**1. Play 100–500 hands.** Heads-up no-limit hold'em at 100bb against a Nit, a Calling Station, a TAG reg, a Maniac and a Balanced player. Rotate through them every 25 hands, play one type, or play **Mystery** mode, where the opponent's type stays hidden until the block ends.
 
-### Training Features
-- **Real-time strategy coaching** with exploitation guides
-- **Action history sidebar** showing recent bot decisions
-- **Professional poker table interface** with proper positioning
-- **Modern card design** with colored suits and clean styling
-- **Responsive gameplay controls** with bet sizing and action buttons
+**2. Get every decision graded as you go.** After each hand, the review shows each of your decisions with your equity against the opponent's range at that moment, the price you were getting, how their range responds to a bet, and a verdict: overfold, overcall, missed value, missed bluff, or a bluff that doesn't work, with the cost in big blinds. A 13×13 heatmap shows their range at any point in the hand.
 
-### Technical Features
-- **Real-time updates** via WebSocket connection
-- **Advanced hand evaluation** engine
-- **Sophisticated bot AI** with multiple decision-making algorithms
-- **Clean, modern UI** built with Next.js and Tailwind CSS
-- **Professional poker engine** with proper game logic
+![playing](assets/play.png)
 
-## 🛠️ Technology Stack
+**3. See your strategy, derived.** VPIP, PFR, button opens, big-blind defense, 3-bets, c-bet and fold-to-c-bet, showdown stats, aggression, river bluff share, each next to the reference player. Preflop grids of what you did with every hand class from each seat. A postflop table of how you play strong, medium, draw and air hands on every street. The archetype you play most like. Results by opponent, with standard errors.
 
-### Frontend
-- **Next.js 15** - React framework
-- **TypeScript** - Type safety
-- **Tailwind CSS** - Styling
-- **shadcn/ui** - UI components
-- **WebSocket** - Real-time communication
+**4. Leaks, ranked by cost.** Mistakes are grouped by street, type and opponent (for example "overfold on the river vs Maniac") and ranked by total bb/100. Frequency leaks (folding too much to c-bets, never bluffing rivers) are listed separately with sample sizes.
 
-### Backend
-- **FastAPI** - Python web framework
-- **WebSocket** - Real-time game updates
-- **Advanced AI engine** - Bot decision making
-- **Comprehensive poker engine** - Game logic and hand evaluation
+**5. The Exploit Lab: node locking.** Pick a river spot, then lock the opponent's strategy with a preset (Station, Nit, Maniac, TAG, "overfolds to bets", "never bluffs the river"), with **your own river tendencies** pulled from your hands, or by typing frequencies per hand-strength bucket, the way node locking works in GTO Wizard and PioSolver. The solver returns:
+- **GTO vs GTO**, **GTO vs the locked player**, and **max exploit vs the locked player**, in bb
+- the **exploitation frontier**: blend from GTO to the full exploit and see how much more you win against this player vs how much you'd lose if they counter-adjusted
+- strategy grids for GTO, the exploit, and the difference at every node, plus plain-English changes ("air hands: size changes from bet 4.9 to bet 2.2", "good hands: bet 35% → 100%")
 
-## 📦 Installation & Setup
+![exploit lab](assets/lab.png)
 
-### Prerequisites
-- **Node.js 18+** and npm/pnpm
-- **Python 3.11+** and pip
+## How it works
 
-### Frontend Setup
-```bash
-cd frontend
-npm install
-npm run dev
+**Why grade decisions instead of results?** Heads-up results swing about ±22bb per hand, so after 500 hands a win rate is only known to within about ±200 bb/100. Decisions can be measured on every hand.
+
+**Opponents are explicit probabilistic policies** (`docs/core/bots.js`). Each archetype is a parameter set (open %, defend %, 3-bet %, value threshold, bluff frequency, call threshold, size sensitivity, raise frequency) mapped through smooth sigmoids. The policy returns a probability for every legal action and hand, and that's what makes the next step exact.
+
+**Range reading is exact Bayes** (`docs/core/reader.js`). Replaying a hand, every opponent action multiplies the weight of each of the 1,326 combos by the probability that the policy takes that action with that combo, with card removal applied. The result is their actual range, not a guess.
+
+**Decision grading.** Against that range: equity is computed exactly on the turn and river, and by sampled runouts on the flop. Facing a bet, EV(call) = equity × (pot + call) − call is compared with folding. With the option to bet, the opponent's range is run through its own policy against your bet size to get fold / call / raise frequencies and your equity when called. EVs cover the current street only: exact on the river, estimates earlier (the UI says so).
+
+**Hand strength** (`docs/core/strength.js`). Preflop uses a 169-class equity table (heads-up equity vs a random hand, 20k Monte Carlo trials per class, `bench/preflop_table.js`; AA = 84.8%, 32o = 31.8%). Postflop uses the hand's percentile among every combo that could be held on the board, plus a draw bonus for flush and straight draws.
+
+**Archetype match and references** (`bench/reference_stats.js`). Each bot plays 6,000 hands against the whole field, and its measured stats become the reference. Your profile is matched to the nearest archetype on VPIP, PFR, big-blind folds, c-bet, fold-to-c-bet, showdown and aggression.
+
+**The solver** (`docs/core/solver.js`, from [nano-solver](https://github.com/suryaj13/nano-solver)) is range-vs-range Discounted CFR with O(n) blocker-exact terminal evaluation. Node locking pins one player's strategy at its nodes, and an exact best-response pass computes the max exploit. Locks are built per hand-strength bucket from a profile, and call frequencies shrink against overbets for everything but the nuts (per-profile `sizeSens`), so a "station" doesn't call 47bb shoves with air.
+
+**Engine** (`docs/core/holdem.js`): blinds, min-raise rules, all-ins with uncalled-bet refunds, runouts and split pots. Chips are integers (1bb = 100).
+
+## Tests
+
 ```
-The frontend will be available at `http://localhost:3001` (or next available port)
-
-### Backend Setup
-```bash
-cd backend
-pip install -r requirements.txt
-python simple_server.py
-```
-The backend API will be available at `http://localhost:8000`
-
-### Quick Start
-1. Start the backend server (runs on port 8000)
-2. Start the frontend development server (runs on port 3001)
-3. Navigate to `http://localhost:3001` in your browser
-4. Enter your name and select an AI opponent
-5. Click "Start Training Session" to begin
-
-## 🎮 How to Play
-
-### Game Setup
-1. **Enter your name** in the player name field
-2. **Select an AI opponent** from the dropdown menu
-3. **Review the strategy guide** for tips on exploiting each bot type
-4. **Click "Start Training Session"** to begin
-
-### Gameplay
-- **Action buttons** appear when it's your turn
-- **Call, Raise, or Fold** based on your hand strength and strategy
-- **Bot actions are automatic** with realistic timing delays
-- **View action history** in the sidebar to track game flow
-- **Use strategy coaching** to learn optimal exploitation techniques
-
-### Controls
-- **New Hand**: Start a fresh hand with new cards
-- **Reset Game**: Return to setup screen to change opponents
-- **GTO Coach**: Access AI coaching recommendations (coming soon)
-
-## 🏗️ Architecture
-
-### Project Structure
-```
-GTOxploit.AI/
-├── frontend/                 # Next.js React application
-│   ├── app/                 # Next.js app router
-│   │   ├── components/          # React components
-│   │   │   ├── ui/             # shadcn/ui components
-│   │   │   ├── poker-table.tsx # Main game interface
-│   │   │   ├── game-setup.tsx  # Game configuration
-│   │   │   └── action-*.tsx    # Game controls
-│   │   ├── contexts/           # React context providers
-│   │   ├── lib/               # Utility functions
-│   │   └── styles/            # CSS styles
-│   │
-│   └── backend/                # Python FastAPI server
-│       ├── app/
-│       │   ├── ai/            # Bot AI implementations
-│       │   ├── engine/        # Poker game engine
-│       │   ├── models/        # Data models
-│       │   └── main.py        # FastAPI application
-│       └── simple_server.py   # Production server
-│
-└── README.md
-```
-
-### API Endpoints
-- `POST /games` - Create new game
-- `POST /games/{id}/join` - Join game as player
-- `POST /games/{id}/start` - Start new hand
-- `GET /games/{id}` - Get game state
-- `POST /games/{id}/action/{player_id}` - Process player action
-- `WebSocket /ws/{game_id}` - Real-time updates
-
-### Game Engine Components
-- **DeckManager**: Card deck handling and shuffling
-- **HandEvaluator**: Poker hand ranking and comparison
-- **GameEngine**: Main game logic and state management
-- **BotAI**: Advanced AI decision making with multiple personalities
-
-## 🧠 AI Bot Personalities
-
-### Tight-Passive (Nit/Rock)
-- **Strategy**: Plays very few hands, avoids confrontation
-- **Exploitation**: Bluff frequently, they fold to aggression
-- **When they bet**: They usually have strong hands
-
-### Loose-Passive (Calling Station)
-- **Strategy**: Plays many hands, calls frequently, rarely raises
-- **Exploitation**: Never bluff, bet for value with strong hands
-- **Characteristic**: They'll call with almost anything
-
-### Tight-Aggressive (TAG)
-- **Strategy**: Selective hand choice but aggressive betting
-- **Exploitation**: Respect their aggression, avoid confrontation without strong hands
-- **Balance**: Solid, fundamentally sound play
-
-### Loose-Aggressive (LAG/Maniac)
-- **Strategy**: Plays many hands with constant pressure
-- **Exploitation**: Call down with decent hands, let them bluff into your strong hands
-- **Characteristic**: High bluff frequency
-
-### GTO Pro
-- **Strategy**: Mathematically optimal balanced play
-- **Exploitation**: Hardest to exploit, plays near-perfect strategy
-- **Challenge**: Best training for advanced players
-
-## 🎯 Training Goals
-
-### For Beginners
-- Learn basic poker fundamentals
-- Understand position and hand selection
-- Practice against predictable opponents (Tight-Passive, Loose-Passive)
-
-### For Intermediate Players
-- Master exploitation techniques
-- Learn to adapt to different opponent types
-- Practice aggressive play against LAG opponents
-
-### For Advanced Players
-- Challenge yourself against GTO Pro
-- Refine balanced strategy
-- Perfect heads-up specific tactics
-
-## 🔧 Development
-
-### Contributing
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests if applicable
-5. Submit a pull request
-
-### Running Tests
-```bash
-# Frontend tests
-cd frontend
 npm test
+```
+- node locking: against a player who always calls, the exploit stops bluffing and keeps value-betting. Against one who always folds, every bluff bets. GTO never loses to a lock (up to solve precision). The full exploit beats GTO against the lock and carries more risk, and GTO itself is unexploitable.
+- the solver rediscovers the textbook polarized river equilibrium (bluffs = 1/3 of bets, call 50%), O(n) terminals equal the O(n²) reference, and the evaluator matches brute force.
 
-# Backend tests
-cd backend
-python -m pytest
+## Limits, honestly
+
+- The bots are heuristic policies, not solver strategies. TAG is the strongest and Maniac the weakest, and "Balanced" mixes value and bluffs at fixed ratios. Bot-vs-bot win rates carry roughly ±20 bb/100 of noise per 10k hands.
+- Grading EVs ignore future streets before the river.
+- The Exploit Lab solves river spots. Turn and flop solving (chance nodes) are next.
+- Heads-up only.
+
+## Layout
+
+```
+docs/index.html, style.css, app.js     single-page app (Home · Play · My profile · Exploit Lab)
+docs/play.js, profile.js, lab.js       views
+docs/worker.js                         grading + solver in a Web Worker
+docs/core/holdem.js                    HU NLHE engine
+docs/core/bots.js                      archetype policies
+docs/core/reader.js                    Bayesian range reading, equity, decision grading
+docs/core/stats.js                     strategy profile, archetype match, leaks
+docs/core/lock.js                      lock profiles, GTO vs exploit analysis, frontier
+docs/core/solver.js, tree.js, ...      CFR solver (from nano-solver) + node locking
+bench/                                 preflop table, reference stats, bot matchups
 ```
 
-### Code Style
-- **Frontend**: ESLint + Prettier configuration
-- **Backend**: Black + isort for Python formatting
-- **TypeScript**: Strict mode enabled
-- **Python**: Type hints encouraged
-
-## 📊 Roadmap
-
-### Upcoming Features
-- [ ] **Tournament mode** with multiple opponents
-- [ ] **Hand analysis tools** with equity calculations
-- [ ] **Statistics tracking** and performance analytics
-- [ ] **Custom bot creation** with adjustable parameters
-- [ ] **Mobile responsive design** for tablet play
-- [ ] **Replay system** to review past hands
-- [ ] **Advanced coaching AI** with real-time suggestions
-
-### Performance Improvements
-- [ ] **WebSocket optimization** for faster updates
-- [ ] **Advanced hand evaluation** algorithms
-- [ ] **Machine learning** bot improvements
-- [ ] **Database integration** for persistent statistics
-
-## 📄 License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## 🤝 Support
-
-For questions, bug reports, or feature requests:
-- **GitHub Issues**: Use the issue tracker
-- **Documentation**: Check the wiki for detailed guides
-- **Community**: Join discussions in the repository
-
-## 🏆 Acknowledgments
-
-- Built with modern web technologies and best practices
-- Poker engine inspired by professional poker software
-- AI algorithms based on game theory optimal strategies
-- UI/UX designed for optimal poker training experience
-
----
-
-**GTOxploit.AI** - Master the art of poker through intelligent training and AI-powered coaching.
+The earlier Next.js/FastAPI prototype lives in git history.

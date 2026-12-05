@@ -19,11 +19,11 @@ export const riverBucket = (pct) => (pct >= 0.85 ? "strong" : pct >= 0.6 ? "good
 // sizing: "small" | "large" | "mixed" picks among the tree's bet / raise sizes.
 const P = (bet, faceFold, faceCall, faceRaise) => ({ bet, fold: faceFold, call: faceCall, raise: faceRaise });
 export const PROFILES = {
-  station: { name: "Calling Station", sizing: "small",
+  station: { name: "Calling Station", sizing: "small", sizeSens: 0.5,
     strong: P(0.55, 0, 0.9, 0.1), good: P(0.2, 0.05, 0.95, 0), weak: P(0.02, 0.2, 0.8, 0), air: P(0.02, 0.6, 0.4, 0) },
-  nit: { name: "Nit", sizing: "small",
+  nit: { name: "Nit", sizing: "small", sizeSens: 1.5,
     strong: P(0.75, 0.05, 0.75, 0.2), good: P(0.25, 0.6, 0.4, 0), weak: P(0, 0.95, 0.05, 0), air: P(0, 1, 0, 0) },
-  maniac: { name: "Maniac", sizing: "large",
+  maniac: { name: "Maniac", sizing: "large", sizeSens: 0.4,
     strong: P(0.95, 0, 0.4, 0.6), good: P(0.85, 0.05, 0.75, 0.2), weak: P(0.6, 0.35, 0.55, 0.1), air: P(0.7, 0.7, 0.05, 0.25) },
   tag: { name: "TAG Reg", sizing: "mixed",
     strong: P(0.9, 0, 0.6, 0.4), good: P(0.6, 0.2, 0.8, 0), weak: P(0.05, 0.6, 0.4, 0), air: P(0.3, 1, 0, 0) },
@@ -70,12 +70,17 @@ export function buildLocks(solver, player, profile) {
     const pick = pickSizes(aggr, node, profile.sizing);
     const iFold = labels.indexOf("fold"), iPass = labels.findIndex((l) => l === "check" || l.startsWith("call"));
     const s = new Float64Array(me.n * nA);
+    const owe = node.contrib[1 - player] - node.contrib[player];
+    const frac = owe > 0 ? owe / (solver.pot + 2 * node.contrib[player]) : 0; // bet size as a fraction of the pot it was bet into
+    const sens = profile.sizeSens ?? 1;
     for (let h = 0; h < me.n; h++) {
       const b = profile[buckets[h]];
       const row = new Float64Array(nA);
-      if (iFold >= 0) { // facing a bet
+      if (iFold >= 0) { // facing a bet: non-nut hands call overbets less (sizeSens per profile)
         const raise = aggr.length ? b.raise : 0;
-        row[iFold] += b.fold; row[iPass] += b.call + (aggr.length ? 0 : b.raise);
+        const keep = buckets[h] === "strong" ? 1 : Math.min(1, 1 / frac) ** sens;
+        const call = b.call * keep;
+        row[iFold] += b.fold + (b.call - call); row[iPass] += call + (aggr.length ? 0 : b.raise);
         pick.forEach(([i, w]) => (row[i] += raise * w));
       } else {
         const bet = aggr.length ? b.bet : 0;
@@ -95,7 +100,9 @@ function pickSizes(aggr, node, sizing) {
   const sorted = [...aggr].sort((a, b) => amt(a) - amt(b));
   if (sizing === "small") return [[sorted[0], 1]];
   if (sizing === "large") return [[sorted[sorted.length - 1], 1]];
-  return sorted.map((i) => [i, 1 / sorted.length]);
+  const sized = sorted.filter((i) => !node.actions[i].label.startsWith("all-in")); // mixed: real sizes, no shoves
+  const use = sized.length ? sized : sorted;
+  return use.map((i) => [i, 1 / use.length]);
 }
 
 const mix = (a, b, l) => Float64Array.from(a, (x, i) => (1 - l) * x + l * b[i]);

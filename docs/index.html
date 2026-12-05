@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22><rect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%230e3b2c%22/><text x=%228%22 y=%2212.5%22 font-size=%2211%22 text-anchor=%22middle%22 fill=%22%237ee2b8%22>♣</text></svg>">
+<title>GTOxploit · learn how you play, and how to beat everyone else</title>
+<meta name="description" content="Play heads-up against five player types. GTOxploit reads your strategy from your hands, finds your leaks against each opponent's exact range, and node-locks a solver to show how to exploit them.">
+<meta property="og:title" content="GTOxploit · learn how you play, and how to beat everyone else">
+<meta property="og:description" content="Play 100-500 hands. Get your strategy profile, your leaks in bb/100, and a solver that node-locks opponents to show the max-exploit line.">
+<meta property="og:image" content="https://raw.githubusercontent.com/suryaj13/GTOxploit.AI/main/assets/social_preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="top">
+  <div class="brand"><div class="mark">♣</div><div>GTO<span>xploit</span></div></div>
+  <div class="tabs" id="tabs">
+    <a href="#home" data-v="home">Home</a>
+    <a href="#play" data-v="play">Play</a>
+    <a href="#profile" data-v="profile">My profile <span class="badge" id="handcount">0</span></a>
+    <a href="#lab" data-v="lab">Exploit Lab</a>
+  </div>
+  <div class="right"><a href="https://github.com/suryaj13/GTOxploit.AI#how-it-works">how it works</a><a href="https://github.com/suryaj13/GTOxploit.AI">GitHub ↗</a></div>
+</nav>
+
+<main>
+<!-- ======================= HOME ======================= -->
+<section class="view" id="v-home">
+  <div class="hero">
+    <div>
+      <h1>Find out how you <em>actually</em> play, and how to beat everyone else.</h1>
+      <p>Play heads-up against five player types. GTOxploit reads your strategy from your hands, grades every decision against the opponent's <b>exact range</b>, and ranks your leaks by how many big blinds they cost. Then a solver <b>node-locks</b> any opponent, you included, to show the maximum-exploit line.</p>
+      <div class="cta"><a class="btn go" href="#play">▶ Start playing</a><button class="btn" id="demo-load">See a sample profile (300 hands)</button><a class="btn ghost" href="#lab">Open the Exploit Lab</a></div>
+      <p class="muted" style="font-size:13px;margin-top:14px">Everything runs in your browser. No account, no server: your hands stay on this device.</p>
+    </div>
+    <div class="card" style="padding:10px"><canvas id="hero-art" width="1200" height="760" style="width:100%;display:block;border-radius:10px"></canvas></div>
+  </div>
+  <div class="features">
+    <div class="card feature" data-go="play"><div class="k">01 · play</div><h3>Play 100–500 hands</h3><p>Heads-up NLHE at 100bb against a Nit, a Calling Station, a TAG reg, a Maniac and a balanced player. Rotate through them, or hide who you're playing and guess.</p></div>
+    <div class="card feature" data-go="profile"><div class="k">02 · diagnose</div><h3>Your strategy, derived</h3><p>VPIP, PFR, c-bet, fold-to-c-bet, preflop grids and how you play each hand-strength bucket on every street. Which archetype you play like, and your leaks ranked in bb/100.</p></div>
+    <div class="card feature" data-go="lab"><div class="k">03 · exploit</div><h3>Node-lock the solver</h3><p>Lock any opponent's river strategy, by preset or by typing frequencies like in GTO Wizard, and solve for GTO vs max exploit. See exactly what changes and what it's worth.</p></div>
+  </div>
+  <div class="card how">
+    <h2>why decisions, not results</h2>
+    <ol>
+      <li><b>500 hands of results is mostly luck.</b> Heads-up swings are about ±22bb per hand, so after 500 hands your win rate is only known to within about ±200 bb/100.</li>
+      <li><b>Decisions are measurable now.</b> Every bot is an explicit strategy, so after each action GTOxploit computes the opponent's exact range by Bayes' rule, then your equity against it, the price you were getting, and how that range responds to a bet.</li>
+      <li><b>Leaks = repeated, costly decisions.</b> Mistakes are grouped by street, type and opponent, and ranked by total cost. Frequency stats are compared against the reference player's measured stats.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ======================= PLAY ======================= -->
+<section class="view" id="v-play">
+  <div class="playgrid">
+    <div>
+      <div class="card">
+        <div class="toolbar">
+          <label class="muted">Opponent</label>
+          <select id="opp"><option value="rotate">Rotate every 25 hands</option><option value="mystery">Mystery (guess the type)</option></select>
+          <label class="muted" style="margin-left:6px">Speed</label>
+          <select id="speed"><option value="600">normal</option><option value="250">fast</option><option value="1100">slow</option></select>
+          <div class="progress" title="profile unlocks at 100 hands"><i id="prog" style="width:0%"></i></div>
+          <span class="mono muted" id="progtxt">0 / 100</span>
+        </div>
+        <div class="felt" id="felt">
+          <div class="logo">GTOXPLOIT</div>
+          <div class="seat vil"><div class="hand" id="vil-cards"></div><div class="plate" id="vil-plate"><div class="nm" id="vil-name">–</div><div class="st" id="vil-stack"></div><div class="tg" id="vil-tag"></div></div></div>
+          <div class="potlbl" id="pot">pot 0bb</div>
+          <div class="board" id="board"></div>
+          <div class="betchip vil" id="vil-bet" style="display:none"></div>
+          <div class="betchip me" id="me-bet" style="display:none"></div>
+          <div class="lastact" id="lastact" style="top:35%;display:none"></div>
+          <div class="seat me"><div class="plate" id="me-plate"><div class="nm">You</div><div class="st" id="me-stack"></div><div class="tg" id="me-tag"></div></div><div class="hand" id="me-cards"></div></div>
+          <div class="dealer" id="dealer">D</div>
+        </div>
+        <div class="actions" id="actions"></div>
+        <div class="sizer" id="sizer" style="display:none"><span>custom</span><input type="range" id="size-range"><span class="mono" id="size-val"></span><button class="btn" id="size-go">bet</button></div>
+      </div>
+      <div class="card">
+        <h2>session <span class="r muted" id="sess-note"></span></h2>
+        <div class="statrow">
+          <div class="tile"><div class="k">hands</div><div class="v" id="s-hands">0</div></div>
+          <div class="tile"><div class="k">net</div><div class="v" id="s-net">0bb</div></div>
+          <div class="tile"><div class="k">bb/100</div><div class="v" id="s-bb100">–</div><div class="ref" id="s-ci"></div></div>
+          <div class="tile"><div class="k">mistakes</div><div class="v" id="s-mist">0</div><div class="ref" id="s-mistc"></div></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h2>last hand review <span class="r" id="rev-hdr"></span></h2>
+        <div id="review"><div class="empty">Play a hand. Each of your decisions gets graded against the opponent's exact range.</div></div>
+      </div>
+      <div class="card" id="range-card" style="display:none">
+        <h2>their range at this point <span class="r muted" id="range-hdr"></span></h2>
+        <div class="hgrid small" id="range-grid"></div>
+        <div class="legend"><span><i style="background:#2b3442"></i>unlikely</span><span><i style="background:#f2a33a"></i>likely</span><span class="muted" style="margin-left:auto">Bayes on their exact strategy, card removal included</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= PROFILE ======================= -->
+<section class="view" id="v-profile">
+  <div id="profile-empty" class="card empty" style="display:none">
+    <h3 style="color:var(--fg);margin:0 0 6px">No hands yet</h3>
+    Play at least 100 hands for a reliable profile (it starts filling in after 20).<br>
+    <a class="btn go" href="#play">▶ Play</a> <button class="btn" id="demo-load2">Load a sample profile</button>
+  </div>
+  <div id="profile-body">
+    <div class="grid2">
+      <div class="card"><h2>you play like <span class="r" id="p-sample"></span></h2><div class="arch" id="p-arch"></div></div>
+      <div class="card"><h2>results by opponent <span class="r muted">bb/100 · ± is one standard error</span></h2><div id="p-byvil"></div></div>
+    </div>
+    <div class="card"><h2>your numbers <span class="r muted"><span style="color:var(--gold)">▮</span> you · <span style="color:var(--mint)">▮</span> reference (Balanced) · shaded = TAG ↔ Balanced</span></h2><div class="statrow" id="p-stats" style="grid-template-columns:repeat(auto-fill,minmax(170px,1fr))"></div></div>
+    <div class="grid2">
+      <div class="card"><h2>leaks, ranked by cost <span class="r muted">graded vs each opponent's exact range</span></h2><div id="p-leaks"></div></div>
+      <div class="card"><h2>frequency leaks <span class="r muted">vs the reference player</span></h2><div id="p-freq"></div></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h2>preflop · button (SB) first action</h2><div class="hgrid" id="p-grid-sb"></div><div class="legend"><span><i style="background:#f2a33a"></i>raise</span><span><i style="background:#3fb950"></i>limp / call</span><span><i style="background:#4c8dff"></i>fold</span><span class="muted" style="margin-left:auto">brighter = more hands seen</span></div></div>
+      <div class="card"><h2>preflop · big blind vs a raise</h2><div class="hgrid" id="p-grid-bb"></div><div class="legend"><span><i style="background:#f2a33a"></i>3-bet</span><span><i style="background:#3fb950"></i>call</span><span><i style="background:#4c8dff"></i>fold</span></div></div>
+    </div>
+    <div class="card"><h2>postflop strategy by hand strength <span class="r muted">what you do with each bucket · n = decisions</span></h2><div id="p-table"></div></div>
+    <div class="grid2">
+      <div class="card"><h2>how a solver would exploit you <span class="r"><a href="#lab" id="p-tolab">open in Exploit Lab →</a></span></h2><div id="p-exploit" class="muted">Needs a few river decisions first.</div></div>
+      <div class="card"><h2>share card</h2><canvas id="share" width="1200" height="630" style="width:100%;border-radius:10px;display:block"></canvas><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="share-dl">Download PNG</button><button class="btn ghost" id="export">Export hands</button><label class="btn ghost" style="cursor:pointer">Import<input type="file" id="import" accept=".json" style="display:none"></label><button class="btn ghost" id="clear" style="margin-left:auto">Clear all</button></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= LAB ======================= -->
+<section class="view" id="v-lab">
+  <div class="labgrid">
+    <div>
+      <div class="card">
+        <h2>spot</h2>
+        <select id="lab-spot" style="width:100%"></select>
+        <div class="muted" id="lab-spot-info" style="font-size:12px;margin-top:6px"></div>
+      </div>
+      <div class="card">
+        <h2>lock the opponent <span class="r">🔒</span></h2>
+        <div class="presets" id="lab-presets"></div>
+        <div class="muted" style="font-size:12px;margin:10px 0 6px">River frequencies by hand strength. Edit any cell to build your own read, like GTO Wizard node locking.</div>
+        <table class="locktable" id="lab-lock"></table>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:8px"><span class="muted" style="font-size:12px">bet sizing</span><select id="lab-sizing"><option value="small">smallest</option><option value="mixed">mixed</option><option value="large">largest</option></select><button class="btn go" id="lab-run" style="margin-left:auto">Solve</button></div>
+        <div class="muted mono" id="lab-status" style="font-size:12px;margin-top:8px"></div>
+      </div>
+      <div class="card">
+        <h2>buckets</h2>
+        <div class="muted" style="font-size:12px" id="lab-bucket-info"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h2>what exploiting is worth <span class="r muted">your EV in bb, from the start of the river</span></h2>
+        <div class="evcards" id="lab-ev"></div>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;margin-top:12px" id="lab-frontier-wrap">
+          <canvas id="lab-frontier" height="230" style="width:100%"></canvas>
+          <div>
+            <div class="muted" style="font-size:12px">How hard to exploit</div>
+            <input type="range" id="lab-lambda" min="0" max="10" value="10" style="width:100%;accent-color:#7ee2b8">
+            <div class="mono" id="lab-lambda-txt" style="font-size:12px"></div>
+            <div class="muted" style="font-size:12px;margin-top:8px">GTO can't lose to anyone. The full exploit wins the most against this opponent, but if they adjust, it's the most exploitable itself. Pick a point on the curve.</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>strategy <span id="lab-who"></span><span class="r"><span class="muted" style="font-size:12px">show</span> <select id="lab-mode"><option value="cur">exploit (slider)</option><option value="gto">GTO</option><option value="diff">difference</option></select></span></h2>
+        <div class="crumbs" id="lab-crumbs"></div>
+        <div class="acts" id="lab-acts"></div>
+        <div class="grid2"><div><div class="hgrid" id="lab-grid"></div><div class="legend" id="lab-legend"></div></div><div><table class="t" id="lab-buckets"></table><ul class="diffs" id="lab-diffs"></ul></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
