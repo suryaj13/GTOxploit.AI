@@ -6,6 +6,7 @@ import { PREFLOP_RANK } from "./core/strength.js";
 import { initLab, labAutoRun, labWithYou } from "./lab.js";
 import { initPlay, startIfIdle } from "./play.js";
 import { initProfileControls, renderProfile } from "./profile.js";
+import { initReview } from "./review.js";
 import { $, LABELS, loadHands, saveHands, toast } from "./ui.js";
 
 const grader = new Worker("worker.js", { type: "module" });
@@ -24,6 +25,7 @@ function onExploitMe(p) { location.hash = "#lab"; labWithYou(p); }
 
 initPlay({ grader, changed: () => { $("handcount").textContent = loadHands().length; } });
 initLab(labWorker);
+initReview();
 initProfileControls(() => renderProfile({ onExploitMe }));
 document.querySelectorAll("[data-go]").forEach((el) => (el.onclick = () => (location.hash = "#" + el.dataset.go)));
 window.addEventListener("hashchange", route);

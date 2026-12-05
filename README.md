@@ -18,7 +18,17 @@
 
 **4. Leaks, ranked by cost.** Mistakes are grouped by street, type and opponent (for example "overfold on the river vs Maniac") and ranked by total bb/100. Frequency leaks (folding too much to c-bets, never bluffing rivers) are listed separately with sample sizes.
 
-**5. The Exploit Lab: node locking.** Pick a river spot, then lock the opponent's strategy with a preset (Station, Nit, Maniac, TAG, "overfolds to bets", "never bluffs the river"), with **your own river tendencies** pulled from your hands, or by typing frequencies per hand-strength bucket, the way node locking works in GTO Wizard and PioSolver. The solver returns:
+**5. Review hands from your real games.** Type a hand in shorthand:
+```
+hero BB Qh Jh, 100bb
+pre: raise 2.5, call
+flop Qs 8d 4c: check, bet 1.6, call
+turn 2h: check, bet 3.5, call
+river 8s: check, bet 12, ?
+```
+Pick what kind of player they were, and every one of your decisions gets graded against that type's exact range, with a recommendation where you put the `?`. The answer flips with the opponent: here it's a fold vs a Calling Station (19.8% equity, needs 30.6%) and a clear call vs a Maniac (81.4%).
+
+**6. The Exploit Lab: node locking.** Pick a river spot, then lock the opponent's strategy with a preset (Station, Nit, Maniac, TAG, "overfolds to bets", "never bluffs the river"), with **your own river tendencies** pulled from your hands, or by typing frequencies per hand-strength bucket, the way node locking works in GTO Wizard and PioSolver. The solver returns:
 - **GTO vs GTO**, **GTO vs the locked player**, and **max exploit vs the locked player**, in bb
 - the **exploitation frontier**: blend from GTO to the full exploit and see how much more you win against this player vs how much you'd lose if they counter-adjusted
 - strategy grids for GTO, the exploit, and the difference at every node, plus plain-English changes ("air hands: size changes from bet 4.9 to bet 2.2", "good hands: bet 35% → 100%")
@@ -49,6 +59,7 @@
 npm test
 ```
 - node locking: against a player who always calls, the exploit stops bluffing and keeps value-betting. Against one who always folds, every bluff bets. GTO never loses to a lock (up to solve precision). The full exploit beats GTO against the lock and carries more risk, and GTO itself is unexploitable.
+- the hand parser: typed hands replay through the engine, stop at the `?`, and get graded like played hands. Bad input gets a clear error.
 - the solver rediscovers the textbook polarized river equilibrium (bluffs = 1/3 of bets, call 50%), O(n) terminals equal the O(n²) reference, and the evaluator matches brute force.
 
 ## Limits, honestly
@@ -61,8 +72,9 @@ npm test
 ## Layout
 
 ```
-docs/index.html, style.css, app.js     single-page app (Home · Play · My profile · Exploit Lab)
-docs/play.js, profile.js, lab.js       views
+docs/index.html, style.css, app.js     single-page app (Home · Play · My profile · Review a hand · Exploit Lab)
+docs/play.js, profile.js, review.js, lab.js   views
+docs/core/parse.js                     shorthand hand parser
 docs/worker.js                         grading + solver in a Web Worker
 docs/core/holdem.js                    HU NLHE engine
 docs/core/bots.js                      archetype policies

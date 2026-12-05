@@ -19,6 +19,7 @@
     <a href="#home" data-v="home">Home</a>
     <a href="#play" data-v="play">Play</a>
     <a href="#profile" data-v="profile">My profile <span class="badge" id="handcount">0</span></a>
+    <a href="#review" data-v="review">Review a hand</a>
     <a href="#lab" data-v="lab">Exploit Lab</a>
   </div>
   <div class="right"><a href="https://github.com/suryaj13/GTOxploit.AI#how-it-works">how it works</a><a href="https://github.com/suryaj13/GTOxploit.AI">GitHub ↗</a></div>
@@ -39,7 +40,8 @@
   <div class="features">
     <div class="card feature" data-go="play"><div class="k">01 · play</div><h3>Play 100–500 hands</h3><p>Heads-up NLHE at 100bb against a Nit, a Calling Station, a TAG reg, a Maniac and a balanced player. Rotate through them, or hide who you're playing and guess.</p></div>
     <div class="card feature" data-go="profile"><div class="k">02 · diagnose</div><h3>Your strategy, derived</h3><p>VPIP, PFR, c-bet, fold-to-c-bet, preflop grids and how you play each hand-strength bucket on every street. Which archetype you play like, and your leaks ranked in bb/100.</p></div>
-    <div class="card feature" data-go="lab"><div class="k">03 · exploit</div><h3>Node-lock the solver</h3><p>Lock any opponent's river strategy, by preset or by typing frequencies like in GTO Wizard, and solve for GTO vs max exploit. See exactly what changes and what it's worth.</p></div>
+    <div class="card feature" data-go="review"><div class="k">03 · review</div><h3>Review hands from your game</h3><p>Type a hand from your Tuesday game, pick what kind of player they were, and get every decision graded plus the right play where you got stuck.</p></div>
+    <div class="card feature" data-go="lab"><div class="k">04 · exploit</div><h3>Node-lock the solver</h3><p>Lock any opponent's river strategy, by preset or by typing frequencies like in GTO Wizard, and solve for GTO vs max exploit. See exactly what changes and what it's worth.</p></div>
   </div>
   <div class="card how">
     <h2>why decisions, not results</h2>
@@ -127,6 +129,29 @@
     <div class="grid2">
       <div class="card"><h2>how a solver would exploit you <span class="r"><a href="#lab" id="p-tolab">open in Exploit Lab →</a></span></h2><div id="p-exploit" class="muted">Needs a few river decisions first.</div></div>
       <div class="card"><h2>share card</h2><canvas id="share" width="1200" height="630" style="width:100%;border-radius:10px;display:block"></canvas><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="share-dl">Download PNG</button><button class="btn ghost" id="export">Export hands</button><label class="btn ghost" style="cursor:pointer">Import<input type="file" id="import" accept=".json" style="display:none"></label><button class="btn ghost" id="clear" style="margin-left:auto">Clear all</button></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= REVIEW ======================= -->
+<section class="view" id="v-review">
+  <div class="playgrid">
+    <div>
+      <div class="card">
+        <h2>type a hand from your game <span class="r muted">heads-up pots · sizes in bb</span></h2>
+        <textarea id="rv-text" spellcheck="false" style="width:100%;min-height:190px;background:#0b0f15;border:1px solid var(--line);color:var(--fg);border-radius:10px;padding:10px 12px;font:13px/1.6 var(--mono);resize:vertical"></textarea>
+        <div class="toolbar" style="margin-top:10px"><label class="muted">They play like</label><select id="rv-vil" style="flex:1;min-width:200px"></select></div>
+        <div class="toolbar" style="margin-top:10px"><button class="btn go" id="rv-go">Analyze</button><button class="btn ghost" id="rv-example">Load example</button><span class="muted" style="font-size:12px;margin-left:auto">⌘/Ctrl + Enter</span></div>
+        <div id="rv-err" style="color:var(--red);font-size:12.5px;margin-top:8px"></div>
+        <div class="muted" style="font-size:12px;margin-top:10px;line-height:1.7">
+          <b style="color:var(--fg)">Format.</b> First line: <code>hero BTN AhKd, 100bb</code> (or <code>hero BB</code>). Then one line per street: <code>pre: raise 2.5, call</code> · <code>flop Ks7d2c: check, bet 2, call</code>. Actions go in order. Who's acting is worked out for you. <code>bet 2</code> = bet 2bb, <code>raise 16</code> = raise to 16bb, plus <code>fold</code>, <code>check</code>, <code>call</code>, <code>allin</code>. End with <code>?</code> where you're stuck.
+        </div>
+      </div>
+      <div class="card"><h2>why this works</h2><div class="muted" style="font-size:13px">Each opponent type is an explicit strategy, so their range after every action is computed exactly by Bayes' rule, with card removal included. Pick the type that matches your opponent, and switch types to see how the right play changes against different players.</div></div>
+    </div>
+    <div>
+      <div class="card"><h2>review <span class="r" id="rv-hdr"></span></h2><div id="rv-out"><div class="empty">Type a hand (or load the example) and hit Analyze.</div></div></div>
+      <div class="card" id="rv-range-card" style="display:none"><h2>their range <span class="r muted" id="rv-range-hdr"></span></h2><div class="hgrid small" id="rv-range"></div><div class="legend"><span><i style="background:#2b3442"></i>unlikely</span><span><i style="background:#f2a33a"></i>likely</span></div></div>
     </div>
   </div>
 </section>

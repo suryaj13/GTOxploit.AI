@@ -109,8 +109,7 @@ function render() {
   $("vil-cards").innerHTML = s.hole[1].map((c) => cardHTML(show ? c : null)).join("");
   const board = s.done && s.showdown ? s.deck.slice(4, 9) : s.board;
   $("board").innerHTML = [0, 1, 2, 3, 4].map((i) => (board[i] != null ? cardHTML(board[i]) : `<div class="pc ghost"></div>`)).join("");
-  const inPot = pot(s) - s.bet[0] - s.bet[1];
-  $("pot").textContent = s.done ? `pot ${bb(pot(s))}` : `pot ${bb(inPot)}`;
+  $("pot").textContent = `pot ${bb(pot(s))}`;
   for (const [seat, id] of [[0, "me-bet"], [1, "vil-bet"]]) { const el = $(id); el.style.display = !s.done && s.bet[seat] ? "block" : "none"; el.textContent = bb(s.bet[seat]); }
   const d = $("dealer"); d.style.left = "calc(50% + 110px)"; d.style.top = s.button === 0 ? "auto" : "70px"; d.style.bottom = s.button === 0 ? "48px" : "auto";
   renderActions();
@@ -218,7 +217,7 @@ function showDecision(rec, i, d) {
   const verdict = d.mistake ? `<span style="color:var(--red)">${d.mistake.type}: about ${bb(d.mistake.cost)} given up.</span> ${advice(d, prof)}` : `<span style="color:var(--mint)">Fine decision.</span>`;
   box.innerHTML = `<div class="decision">${lines.join("<br>")}<div style="margin-top:6px">${verdict}</div><div class="dim" style="font-size:11.5px;margin-top:6px">EVs count this street only (exact on the river, estimates before).</div></div>`;
 }
-function advice(d, prof) {
+export function advice(d, prof) {
   const t = d.mistake.type;
   if (t === "overfold") return `Against a ${prof.name}, this spot has enough bluffs: you only needed ${pct(d.need)}.`;
   if (t === "overcall") return `A ${prof.name}'s range here is too strong for this price.`;
@@ -228,8 +227,8 @@ function advice(d, prof) {
   return "Their calling range is ahead of you.";
 }
 
-function drawRange(w) {
-  $("range-card").style.display = "block";
+export function drawRange(w, gridId = "range-grid", cardId = "range-card") {
+  if (cardId) $(cardId).style.display = "block";
   const cls = new Map();
   let max = 0;
   for (let i = 0; i < COMBOS.length; i++) { if (!w[i]) continue; const l = gridLabel(i); cls.set(l, (cls.get(l) || 0) + w[i]); }
@@ -241,5 +240,5 @@ function drawRange(w) {
     const col = v > 0.01 ? `rgba(242,163,58,${(0.15 + 0.85 * v).toFixed(2)})` : "#121820";
     html += `<div class="c ${v <= 0.01 ? "out" : ""}"><i style="background:${col}"></i><b>${l}</b></div>`;
   }
-  $("range-grid").innerHTML = html;
+  $(gridId).innerHTML = html;
 }
