@@ -2,7 +2,7 @@
 
 **Find out how you actually play poker, and how to beat everyone else.** Play heads-up against five player types. GTOxploit derives your strategy from your hands, grades every decision against the opponent's *exact* range, and ranks your leaks by what they cost in bb/100. Then a CFR solver **node-locks** any opponent, you included, and solves for the maximum-exploit line.
 
-**[▶ open it live](https://suryaj13.github.io/GTOxploit.AI/)** · runs entirely in your browser · no account, no server
+**[▶ open it live](https://suryaj13.github.io/max-exploit/)** · runs entirely in your browser · no account, no server
 
 ![your profile after 300 hands](assets/profile.png)
 

@@ -164,7 +164,7 @@ function drawShare(S, top, n, L) {
   });
   const leak = L.ev[0] ? `biggest leak: ${L.ev[0].type} on the ${["preflop", "flop", "turn", "river"][L.ev[0].street]} vs ${ARCHETYPES[L.ev[0].villain].name}s` : L.freq[0] ? `biggest leak: ${L.freq[0].label.toLowerCase()}` : "";
   ctx.fillStyle = "#ffd479"; ctx.font = "600 24px Inter, system-ui, sans-serif"; ctx.fillText(leak, 64, 560);
-  ctx.fillStyle = "#5b6676"; ctx.font = "500 20px ui-monospace, Menlo, monospace"; ctx.fillText("suryaj13.github.io/GTOxploit.AI", 64, 600);
+  ctx.fillStyle = "#5b6676"; ctx.font = "500 20px ui-monospace, Menlo, monospace"; ctx.fillText("suryaj13.github.io/max-exploit", 64, 600);
 }
 function roundRect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 
