@@ -34,7 +34,7 @@ export function App() {
       <nav className="sticky top-0 z-20 flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-separator-border bg-background-full/90 px-4 py-3 backdrop-blur sm:px-6">
         <a href="#home" className="flex items-center gap-2.5 text-[17px] font-semibold tracking-tight">
           <span className="grid size-7 place-items-center rounded-lg bg-emerald-950 text-emerald-300 ring-1 ring-inset ring-emerald-700" aria-hidden>♣</span>
-          GTOxploit
+          max-exploit
         </a>
         <div className="order-last min-w-0 basis-full overflow-x-auto [scrollbar-width:none] sm:order-none sm:basis-auto">
           <PillTabList aria-label="Views" className="flex-nowrap whitespace-nowrap">

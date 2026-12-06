@@ -13,7 +13,7 @@
 }
 @import "./legacy/legacy.css";
 
-/* GTOxploit: emerald accent on the BoardUI dark theme; the felt and the action colors live in legacy.css. */
+/* max-exploit: emerald accent on the BoardUI dark theme; the felt and the action colors live in legacy.css. */
 :root, .dark {
   --color-accent-50: var(--color-emerald-50); --color-accent-100: var(--color-emerald-100); --color-accent-200: var(--color-emerald-200);
   --color-accent-300: var(--color-emerald-300); --color-accent-400: var(--color-emerald-400); --color-accent-500: var(--color-emerald-500);

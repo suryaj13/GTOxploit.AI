@@ -150,7 +150,7 @@ function drawShare(S, top, n, L) {
   const cv = $("share"), ctx = cv.getContext("2d"), a = ARCHETYPES[top.key];
   const g = ctx.createLinearGradient(0, 0, 1200, 630); g.addColorStop(0, "#0b2a20"); g.addColorStop(1, "#090c11");
   ctx.fillStyle = g; ctx.fillRect(0, 0, 1200, 630);
-  ctx.fillStyle = "#7ee2b8"; ctx.font = "700 30px Inter, system-ui, sans-serif"; ctx.fillText("GTOxploit", 64, 84);
+  ctx.fillStyle = "#7ee2b8"; ctx.font = "700 30px Inter, system-ui, sans-serif"; ctx.fillText("max-exploit", 64, 84);
   ctx.fillStyle = "#8a96a6"; ctx.font = "500 26px Inter, system-ui, sans-serif"; ctx.fillText(`after ${n} hands, I play like a`, 64, 170);
   ctx.fillStyle = a.color; ctx.font = "800 92px Inter, system-ui, sans-serif"; ctx.fillText(a.name, 60, 270);
   ctx.fillStyle = "#c7d0db"; ctx.font = "500 26px Inter, system-ui, sans-serif"; ctx.fillText(`${a.tag} · ${Math.round(top.match * 100)}% match`, 64, 318);
@@ -168,8 +168,8 @@ function drawShare(S, top, n, L) {
 function roundRect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 
 export function initProfileControls(refresh) {
-  $("share-dl").onclick = () => { const a = document.createElement("a"); a.download = "gtoxploit-profile.png"; a.href = $("share").toDataURL("image/png"); a.click(); };
-  $("export").onclick = () => { const a = document.createElement("a"); a.download = "gtoxploit-hands.json"; a.href = URL.createObjectURL(new Blob([JSON.stringify(loadHands())], { type: "application/json" })); a.click(); };
+  $("share-dl").onclick = () => { const a = document.createElement("a"); a.download = "max-exploit-profile.png"; a.href = $("share").toDataURL("image/png"); a.click(); };
+  $("export").onclick = () => { const a = document.createElement("a"); a.download = "max-exploit-hands.json"; a.href = URL.createObjectURL(new Blob([JSON.stringify(loadHands())], { type: "application/json" })); a.click(); };
   $("import").onchange = async (e) => {
     try { const h = JSON.parse(await e.target.files[0].text()); if (!Array.isArray(h)) throw new Error("not a hand list"); saveHands(h); toast(`Imported ${h.length} hands`); refresh(); }
     catch (err) { toast("Import failed: " + err.message); }
