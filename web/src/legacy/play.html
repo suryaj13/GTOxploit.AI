@@ -1,0 +1,47 @@
+  <div class="playgrid">
+    <div>
+      <div class="card">
+        <div class="toolbar">
+          <label class="muted">Opponent</label>
+          <select id="opp"><option value="rotate">Rotate every 25 hands</option><option value="mystery">Mystery (guess the type)</option></select>
+          <label class="muted" style="margin-left:6px">Speed</label>
+          <select id="speed"><option value="600">normal</option><option value="250">fast</option><option value="1100">slow</option></select>
+          <div class="progress" title="profile unlocks at 100 hands"><i id="prog" style="width:0%"></i></div>
+          <span class="mono muted" id="progtxt">0 / 100</span>
+        </div>
+        <div class="felt" id="felt">
+          <div class="logo">GTOXPLOIT</div>
+          <div class="seat vil"><div class="hand" id="vil-cards"></div><div class="plate" id="vil-plate"><div class="nm" id="vil-name">–</div><div class="st" id="vil-stack"></div><div class="tg" id="vil-tag"></div></div></div>
+          <div class="potlbl" id="pot">pot 0bb</div>
+          <div class="board" id="board"></div>
+          <div class="betchip vil" id="vil-bet" style="display:none"></div>
+          <div class="betchip me" id="me-bet" style="display:none"></div>
+          <div class="lastact" id="lastact" style="top:35%;display:none"></div>
+          <div class="seat me"><div class="plate" id="me-plate"><div class="nm">You</div><div class="st" id="me-stack"></div><div class="tg" id="me-tag"></div></div><div class="hand" id="me-cards"></div></div>
+          <div class="dealer" id="dealer">D</div>
+        </div>
+        <div class="actions" id="actions"></div>
+        <div class="sizer" id="sizer" style="display:none"><span>custom</span><input type="range" id="size-range"><span class="mono" id="size-val"></span><button class="btn" id="size-go">bet</button></div>
+      </div>
+      <div class="card">
+        <h2>Session <span class="r muted" id="sess-note"></span></h2>
+        <div class="statrow">
+          <div class="tile"><div class="k">hands</div><div class="v" id="s-hands">0</div></div>
+          <div class="tile"><div class="k">net</div><div class="v" id="s-net">0bb</div></div>
+          <div class="tile"><div class="k">bb/100</div><div class="v" id="s-bb100">–</div><div class="ref" id="s-ci"></div></div>
+          <div class="tile"><div class="k">mistakes</div><div class="v" id="s-mist">0</div><div class="ref" id="s-mistc"></div></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h2>Last hand review <span class="r" id="rev-hdr"></span></h2>
+        <div id="review"><div class="empty">Play a hand. Each of your decisions gets graded against the opponent's exact range.</div></div>
+      </div>
+      <div class="card" id="range-card" style="display:none">
+        <h2>Their range at this point <span class="r muted" id="range-hdr"></span></h2>
+        <div class="hgrid small" id="range-grid"></div>
+        <div class="legend"><span><i style="background:#2b3442"></i>unlikely</span><span><i style="background:#f2a33a"></i>likely</span><span class="muted" style="margin-left:auto">Bayes on their exact strategy, card removal included</span></div>
+      </div>
+    </div>
+  </div>

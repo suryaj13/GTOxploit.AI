@@ -4,7 +4,7 @@
 
 **[▶ open it live](https://suryaj13.github.io/max-exploit/)** · runs entirely in your browser · no account, no server
 
-![your profile after 300 hands](assets/profile.png)
+![the landing page: one hand, five opponent types, the verdict flips](assets/home.png)
 
 ## What you can do
 
@@ -13,6 +13,8 @@
 **2. Get every decision graded as you go.** After each hand, the review shows each of your decisions with your equity against the opponent's range at that moment, the price you were getting, how their range responds to a bet, and a verdict: overfold, overcall, missed value, missed bluff, or a bluff that doesn't work, with the cost in big blinds. A 13×13 heatmap shows their range at any point in the hand.
 
 ![playing](assets/play.png)
+
+![your profile after 300 hands](assets/profile.png)
 
 **3. See your strategy, derived.** VPIP, PFR, button opens, big-blind defense, 3-bets, c-bet and fold-to-c-bet, showdown stats, aggression, river bluff share, each next to the reference player. Preflop grids of what you did with every hand class from each seat. A postflop table of how you play strong, medium, draw and air hands on every street. The archetype you play most like. Results by opponent, with standard errors.
 
@@ -39,19 +41,19 @@ Pick what kind of player they were, and every one of your decisions gets graded 
 
 **Why grade decisions instead of results?** Heads-up results swing about ±22bb per hand, so after 500 hands a win rate is only known to within about ±200 bb/100. Decisions can be measured on every hand.
 
-**Opponents are explicit probabilistic policies** (`docs/core/bots.js`). Each archetype is a parameter set (open %, defend %, 3-bet %, value threshold, bluff frequency, call threshold, size sensitivity, raise frequency) mapped through smooth sigmoids. The policy returns a probability for every legal action and hand, and that's what makes the next step exact.
+**Opponents are explicit probabilistic policies** (`web/src/core/bots.js`). Each archetype is a parameter set (open %, defend %, 3-bet %, value threshold, bluff frequency, call threshold, size sensitivity, raise frequency) mapped through smooth sigmoids. The policy returns a probability for every legal action and hand, and that's what makes the next step exact.
 
-**Range reading is exact Bayes** (`docs/core/reader.js`). Replaying a hand, every opponent action multiplies the weight of each of the 1,326 combos by the probability that the policy takes that action with that combo, with card removal applied. The result is their actual range, not a guess.
+**Range reading is exact Bayes** (`web/src/core/reader.js`). Replaying a hand, every opponent action multiplies the weight of each of the 1,326 combos by the probability that the policy takes that action with that combo, with card removal applied. The result is their actual range, not a guess.
 
 **Decision grading.** Against that range: equity is computed exactly on the turn and river, and by sampled runouts on the flop. Facing a bet, EV(call) = equity × (pot + call) − call is compared with folding. With the option to bet, the opponent's range is run through its own policy against your bet size to get fold / call / raise frequencies and your equity when called. EVs cover the current street only: exact on the river, estimates earlier (the UI says so).
 
-**Hand strength** (`docs/core/strength.js`). Preflop uses a 169-class equity table (heads-up equity vs a random hand, 20k Monte Carlo trials per class, `bench/preflop_table.js`; AA = 84.8%, 32o = 31.8%). Postflop uses the hand's percentile among every combo that could be held on the board, plus a draw bonus for flush and straight draws.
+**Hand strength** (`web/src/core/strength.js`). Preflop uses a 169-class equity table (heads-up equity vs a random hand, 20k Monte Carlo trials per class, `bench/preflop_table.js`; AA = 84.8%, 32o = 31.8%). Postflop uses the hand's percentile among every combo that could be held on the board, plus a draw bonus for flush and straight draws.
 
 **Archetype match and references** (`bench/reference_stats.js`). Each bot plays 6,000 hands against the whole field, and its measured stats become the reference. Your profile is matched to the nearest archetype on VPIP, PFR, big-blind folds, c-bet, fold-to-c-bet, showdown and aggression.
 
-**The solver** (`docs/core/solver.js`, from [nano-solver](https://github.com/suryaj13/nano-solver)) is range-vs-range Discounted CFR with O(n) blocker-exact terminal evaluation. Node locking pins one player's strategy at its nodes, and an exact best-response pass computes the max exploit. Locks are built per hand-strength bucket from a profile, and call frequencies shrink against overbets for everything but the nuts (per-profile `sizeSens`), so a "station" doesn't call 47bb shoves with air.
+**The solver** (`web/src/core/solver.js`, from [nano-solver](https://github.com/suryaj13/nano-solver)) is range-vs-range Discounted CFR with O(n) blocker-exact terminal evaluation. Node locking pins one player's strategy at its nodes, and an exact best-response pass computes the max exploit. Locks are built per hand-strength bucket from a profile, and call frequencies shrink against overbets for everything but the nuts (per-profile `sizeSens`), so a "station" doesn't call 47bb shoves with air.
 
-**Engine** (`docs/core/holdem.js`): blinds, min-raise rules, all-ins with uncalled-bet refunds, runouts and split pots. Chips are integers (1bb = 100).
+**Engine** (`web/src/core/holdem.js`): blinds, min-raise rules, all-ins with uncalled-bet refunds, runouts and split pots. Chips are integers (1bb = 100).
 
 ## Tests
 
@@ -72,17 +74,29 @@ npm test
 ## Layout
 
 ```
-docs/index.html, style.css, app.js     single-page app (Home · Play · My profile · Review a hand · Exploit Lab)
-docs/play.js, profile.js, review.js, lab.js   views
-docs/core/parse.js                     shorthand hand parser
-docs/worker.js                         grading + solver in a Web Worker
-docs/core/holdem.js                    HU NLHE engine
-docs/core/bots.js                      archetype policies
-docs/core/reader.js                    Bayesian range reading, equity, decision grading
-docs/core/stats.js                     strategy profile, archetype match, leaks
-docs/core/lock.js                      lock profiles, GTO vs exploit analysis, frontier
-docs/core/solver.js, tree.js, ...      CFR solver (from nano-solver) + node locking
+web/src/core/                          the engine, plain JavaScript with no dependencies
+  holdem.js                            HU NLHE engine
+  bots.js                              archetype policies
+  reader.js                            Bayesian range reading, equity, decision grading
+  stats.js                             strategy profile, archetype match, leaks
+  lock.js                              lock profiles, GTO vs exploit analysis, frontier
+  solver.js, tree.js, ...              CFR solver (from nano-solver) + node locking
+  parse.js                             shorthand hand parser
+web/src/App.tsx, views/                React shell and landing page (the live "who bet it?" demo)
+web/src/legacy/                        controllers and markup for Play, My profile, Review a hand, Exploit Lab
+web/src/legacy/worker.js               grading + solver in a Web Worker
+docs/                                  the built site that GitHub Pages serves
 bench/                                 preflop table, reference stats, bot matchups
 ```
+
+```
+cd web && npm install
+npm run dev      # local dev server
+npm run build    # writes the static site to ../docs
+```
+
+The built site in `docs/` is committed, so rebuild before pushing a change to `web/`. The shell and landing page are React with Tailwind; the four tool views are mounted by React but still rendered by their original controllers. UI components are vendored as source under `web/src`: [BoardUI](https://www.boardui.com) (tabs, buttons, segmented control and design tokens, MIT), [React Bits](https://reactbits.dev) (split-flap verdict, spotlight cards) and [Animate UI](https://animate-ui.com) (sliding number). Their licence files sit next to the code. Type is IBM Plex (OFL).
+
+On the table, `F` folds, `C` checks or calls, `1`-`3` pick a bet size and `A` moves all in.
 
 The earlier Next.js/FastAPI prototype lives in git history.

@@ -1,5 +1,5 @@
 // shared UI helpers + local storage of hands
-import { RANKS, SUIT_GLYPH, cardStr } from "./core/cards.js";
+import { RANKS, SUIT_GLYPH, cardStr } from "../core/cards.js";
 
 export const $ = (id) => document.getElementById(id);
 export const LABELS = Array.from({ length: 13 }, (_, r) => Array.from({ length: 13 }, (_, c) => {

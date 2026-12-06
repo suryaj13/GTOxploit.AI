@@ -1,0 +1,19 @@
+  <div class="playgrid">
+    <div>
+      <div class="card">
+        <h2>Type a hand from your game <span class="r muted">heads-up pots · sizes in bb</span></h2>
+        <textarea id="rv-text" spellcheck="false" style="width:100%;min-height:190px;background:#0b0f15;border:1px solid var(--line);color:var(--fg);border-radius:10px;padding:10px 12px;font:13px/1.6 var(--mono);resize:vertical"></textarea>
+        <div class="toolbar" style="margin-top:10px"><label class="muted">They play like</label><select id="rv-vil" style="flex:1;min-width:200px"></select></div>
+        <div class="toolbar" style="margin-top:10px"><button class="btn go" id="rv-go">Analyze</button><button class="btn ghost" id="rv-example">Load example</button><span class="muted" style="font-size:12px;margin-left:auto">⌘/Ctrl + Enter</span></div>
+        <div id="rv-err" style="color:var(--red);font-size:12.5px;margin-top:8px"></div>
+        <div class="muted" style="font-size:12px;margin-top:10px;line-height:1.7">
+          <b style="color:var(--fg)">Format.</b> First line: <code>hero BTN AhKd, 100bb</code> (or <code>hero BB</code>). Then one line per street: <code>pre: raise 2.5, call</code> · <code>flop Ks7d2c: check, bet 2, call</code>. Actions go in order. Who's acting is worked out for you. <code>bet 2</code> = bet 2bb, <code>raise 16</code> = raise to 16bb, plus <code>fold</code>, <code>check</code>, <code>call</code>, <code>allin</code>. End with <code>?</code> where you're stuck.
+        </div>
+      </div>
+      <div class="card"><h2>Why this works</h2><div class="muted" style="font-size:13px">Each opponent type is an explicit strategy, so their range after every action is computed exactly by Bayes' rule, with card removal included. Pick the type that matches your opponent, and switch types to see how the right play changes against different players.</div></div>
+    </div>
+    <div>
+      <div class="card"><h2>Review <span class="r" id="rv-hdr"></span></h2><div id="rv-out"><div class="empty">Type a hand (or load the example) and hit Analyze.</div></div></div>
+      <div class="card" id="rv-range-card" style="display:none"><h2>Their range <span class="r muted" id="rv-range-hdr"></span></h2><div class="hgrid small" id="rv-range"></div><div class="legend"><span><i style="background:#2b3442"></i>unlikely</span><span><i style="background:#f2a33a"></i>likely</span></div></div>
+    </div>
+  </div>

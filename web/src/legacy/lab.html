@@ -1,0 +1,42 @@
+  <div class="labgrid">
+    <div>
+      <div class="card">
+        <h2>Spot</h2>
+        <select id="lab-spot" style="width:100%"></select>
+        <div class="muted" id="lab-spot-info" style="font-size:12px;margin-top:6px"></div>
+      </div>
+      <div class="card">
+        <h2>Lock the opponent <span class="r">🔒</span></h2>
+        <div class="presets" id="lab-presets"></div>
+        <div class="muted" style="font-size:12px;margin:10px 0 6px">River frequencies by hand strength. Edit any cell to build your own read, like GTO Wizard node locking.</div>
+        <table class="locktable" id="lab-lock"></table>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:8px"><span class="muted" style="font-size:12px">bet sizing</span><select id="lab-sizing"><option value="small">smallest</option><option value="mixed">mixed</option><option value="large">largest</option></select><button class="btn go" id="lab-run" style="margin-left:auto">Solve</button></div>
+        <div class="muted mono" id="lab-status" style="font-size:12px;margin-top:8px"></div>
+      </div>
+      <div class="card">
+        <h2>Buckets</h2>
+        <div class="muted" style="font-size:12px" id="lab-bucket-info"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h2>What exploiting is worth <span class="r muted">your EV in bb, from the start of the river</span></h2>
+        <div class="evcards" id="lab-ev"></div>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;margin-top:12px" id="lab-frontier-wrap">
+          <canvas id="lab-frontier" height="230" style="width:100%"></canvas>
+          <div>
+            <div class="muted" style="font-size:12px">How hard to exploit</div>
+            <input type="range" id="lab-lambda" min="0" max="10" value="10" style="width:100%;accent-color:#7ee2b8">
+            <div class="mono" id="lab-lambda-txt" style="font-size:12px"></div>
+            <div class="muted" style="font-size:12px;margin-top:8px">GTO can't lose to anyone. The full exploit wins the most against this opponent, but if they adjust, it's the most exploitable itself. Pick a point on the curve.</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Strategy <span id="lab-who"></span><span class="r"><span class="muted" style="font-size:12px">show</span> <select id="lab-mode"><option value="cur">exploit (slider)</option><option value="gto">GTO</option><option value="diff">difference</option></select></span></h2>
+        <div class="crumbs" id="lab-crumbs"></div>
+        <div class="acts" id="lab-acts"></div>
+        <div class="grid2"><div><div class="hgrid" id="lab-grid"></div><div class="legend" id="lab-legend"></div></div><div><table class="t" id="lab-buckets"></table><ul class="diffs" id="lab-diffs"></ul></div></div>
+      </div>
+    </div>
+  </div>

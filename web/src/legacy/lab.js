@@ -1,6 +1,6 @@
 // Exploit Lab: lock an opponent's river strategy, solve GTO vs max exploit, explore the difference.
-import { PROFILES, RIVER_BUCKETS, BUCKET_INFO, SPOTS } from "./core/lock.js";
-import { parseBoard } from "./core/cards.js";
+import { PROFILES, RIVER_BUCKETS, BUCKET_INFO, SPOTS } from "../core/lock.js";
+import { parseBoard } from "../core/cards.js";
 import { $, LABELS, actionColors, cardsInline, pct, signed, stackFill } from "./ui.js";
 
 let worker, tree = null, summary = null, path = [], lambda = 1, view = null, profile = null, presetKey = "station", youProfile = null, solving = false;

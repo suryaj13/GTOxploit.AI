@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { EXAMPLE, parseHand } from "../docs/core/parse.js";
-import { grade } from "../docs/core/reader.js";
-import { ARCHETYPES } from "../docs/core/bots.js";
-import { cardStr } from "../docs/core/cards.js";
+import { EXAMPLE, parseHand } from "../web/src/core/parse.js";
+import { grade } from "../web/src/core/reader.js";
+import { ARCHETYPES } from "../web/src/core/bots.js";
+import { cardStr } from "../web/src/core/cards.js";
 
 test("parses the example and stops at the hero's pending decision", () => {
   const { rec, pending, state } = parseHand(EXAMPLE, { villain: "station" });

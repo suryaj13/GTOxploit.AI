@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { COMBOS, card, categoryOf, evaluate, gridLabel, parseBoard } from "../docs/core/cards.js";
-import { countCombos, parseRange } from "../docs/core/range.js";
-import { Solver } from "../docs/core/solver.js";
-import { DECISION, buildTree, treeStats } from "../docs/core/tree.js";
+import { COMBOS, card, categoryOf, evaluate, gridLabel, parseBoard } from "../web/src/core/cards.js";
+import { countCombos, parseRange } from "../web/src/core/range.js";
+import { Solver } from "../web/src/core/solver.js";
+import { DECISION, buildTree, treeStats } from "../web/src/core/tree.js";
 
 const ev = (s) => evaluate(s.split(" ").map(card));
 

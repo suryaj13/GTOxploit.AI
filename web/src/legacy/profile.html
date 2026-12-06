@@ -1,0 +1,25 @@
+  <div id="profile-empty" class="card empty" style="display:none">
+    <h3 style="color:var(--fg);margin:0 0 6px">No hands yet</h3>
+    Play at least 100 hands for a reliable profile (it starts filling in after 20).<br>
+    <a class="btn go" href="#play">▶ Play</a> <button class="btn" id="demo-load2">Load a sample profile</button>
+  </div>
+  <div id="profile-body">
+    <div class="grid2">
+      <div class="card"><h2>You play like <span class="r" id="p-sample"></span></h2><div class="arch" id="p-arch"></div></div>
+      <div class="card"><h2>Results by opponent <span class="r muted">bb/100 · ± is one standard error</span></h2><div id="p-byvil"></div></div>
+    </div>
+    <div class="card"><h2>Your numbers <span class="r muted"><span style="color:var(--gold)">▮</span> you · <span style="color:var(--mint)">▮</span> reference (Balanced) · shaded = TAG ↔ Balanced</span></h2><div class="statrow" id="p-stats" style="grid-template-columns:repeat(auto-fill,minmax(170px,1fr))"></div></div>
+    <div class="grid2">
+      <div class="card"><h2>Leaks, ranked by cost <span class="r muted">graded vs each opponent's exact range</span></h2><div id="p-leaks"></div></div>
+      <div class="card"><h2>Frequency leaks <span class="r muted">vs the reference player</span></h2><div id="p-freq"></div></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h2>Preflop · button (SB) first action</h2><div class="hgrid" id="p-grid-sb"></div><div class="legend"><span><i style="background:#f2a33a"></i>raise</span><span><i style="background:#3fb950"></i>limp / call</span><span><i style="background:#4c8dff"></i>fold</span><span class="muted" style="margin-left:auto">brighter = more hands seen</span></div></div>
+      <div class="card"><h2>Preflop · big blind vs a raise</h2><div class="hgrid" id="p-grid-bb"></div><div class="legend"><span><i style="background:#f2a33a"></i>3-bet</span><span><i style="background:#3fb950"></i>call</span><span><i style="background:#4c8dff"></i>fold</span></div></div>
+    </div>
+    <div class="card"><h2>Postflop strategy by hand strength <span class="r muted">what you do with each bucket · n = decisions</span></h2><div id="p-table"></div></div>
+    <div class="grid2">
+      <div class="card"><h2>How a solver would exploit you <span class="r"><a href="#lab" id="p-tolab">open in Exploit Lab →</a></span></h2><div id="p-exploit" class="muted">Needs a few river decisions first.</div></div>
+      <div class="card"><h2>Share card</h2><canvas id="share" width="1200" height="630" style="width:100%;border-radius:10px;display:block"></canvas><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="share-dl">Download PNG</button><button class="btn ghost" id="export">Export hands</button><label class="btn ghost" style="cursor:pointer">Import<input type="file" id="import" accept=".json" style="display:none"></label><button class="btn ghost" id="clear" style="margin-left:auto">Clear all</button></div></div>
+    </div>
+  </div>
