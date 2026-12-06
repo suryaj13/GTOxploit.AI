@@ -1,6 +1,6 @@
 // every archetype vs every other: bb/100 for the row player. node bench/matchups.js [hands]
-import { ARCHETYPES, botAct } from "../docs/core/bots.js";
-import { BB, act, mulberry32, newHand, shuffled } from "../docs/core/holdem.js";
+import { ARCHETYPES, botAct } from "../web/src/core/bots.js";
+import { BB, act, mulberry32, newHand, shuffled } from "../web/src/core/holdem.js";
 const N = +(process.argv[2] || 4000), keys = Object.keys(ARCHETYPES), rng = mulberry32(3);
 const out = {};
 for (const a of keys) { out[a] = {}; for (const b of keys) {

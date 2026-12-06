@@ -1,1 +1,1 @@
-{"name":"gtoxploit","private":true,"type":"module","scripts":{"test":"node --test tests/*.test.js"}}
+{"name":"gtoxploit","private":true,"type":"module","scripts":{"test":"node --test tests/*.test.js","build":"npm --prefix web ci && npm --prefix web run build"}}

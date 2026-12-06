@@ -1,8 +1,8 @@
 // My profile: derived strategy, archetype match, leaks, grids, exploit preview, share card.
-import { ARCHETYPES } from "./core/bots.js";
-import { BB } from "./core/holdem.js";
-import { REFERENCE } from "./core/reference-stats.js";
-import { BUCKETS, classify, leaks, profile } from "./core/stats.js";
+import { ARCHETYPES } from "../core/bots.js";
+import { BB } from "../core/holdem.js";
+import { REFERENCE } from "../core/reference-stats.js";
+import { BUCKETS, classify, leaks, profile } from "../core/stats.js";
 import { $, LABELS, loadHands, pct, saveHands, signed, stackFill, toast } from "./ui.js";
 
 let cached = null;
@@ -25,7 +25,6 @@ const STATS = [
 
 export function renderProfile({ onExploitMe } = {}) {
   const hands = loadHands();
-  $("handcount").textContent = hands.length;
   const empty = hands.length < 20;
   $("profile-empty").style.display = empty ? "block" : "none";
   $("profile-body").style.display = empty ? "none" : "block";
@@ -37,7 +36,7 @@ export function renderProfile({ onExploitMe } = {}) {
 
   // archetype
   const top = match[0], a = ARCHETYPES[top.key];
-  $("p-arch").innerHTML = `<svg class="ring" viewBox="0 0 110 110"><circle cx="55" cy="55" r="46" fill="none" stroke="#1b222c" stroke-width="10"/><circle cx="55" cy="55" r="46" fill="none" stroke="${a.color}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(top.match * 289).toFixed(1)} 289" transform="rotate(-90 55 55)"/><text x="55" y="61" text-anchor="middle" fill="#e8eef5" font-size="22" font-weight="800" font-family="ui-monospace,monospace">${Math.round(top.match * 100)}%</text></svg>
+  $("p-arch").innerHTML = `<svg class="archring" viewBox="0 0 110 110"><circle cx="55" cy="55" r="46" fill="none" stroke="#1b222c" stroke-width="10"/><circle cx="55" cy="55" r="46" fill="none" stroke="${a.color}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(top.match * 289).toFixed(1)} 289" transform="rotate(-90 55 55)"/><text x="55" y="61" text-anchor="middle" fill="#e8eef5" font-size="22" font-weight="800" font-family="ui-monospace,monospace">${Math.round(top.match * 100)}%</text></svg>
     <div><div class="big" style="color:${a.color}">${a.name}</div><div class="muted">${a.tag} · ${a.blurb}</div>
     <div style="margin-top:8px;font-size:12.5px">${match.slice(1, 3).map((m) => `<span class="pill blue" style="margin-right:6px">${ARCHETYPES[m.key].name} ${Math.round(m.match * 100)}%</span>`).join("")}</div>
     <div class="muted" style="margin-top:8px;font-size:12px">How others beat this style: ${a.exploit[0]}.</div></div>`;

@@ -2,12 +2,12 @@
 //   {type:"grade", rec}                         → {type:"graded", id, grades}
 //   {type:"lab", spot, profile, target}         → {type:"labProgress"} ... {type:"labReady", summary}
 //   {type:"labView", path, lambda}              → {type:"labView", view}
-import { ARCHETYPES } from "./core/bots.js";
-import { gridLabel } from "./core/cards.js";
-import { analyze, bucketSummary, RIVER_BUCKETS, riverBucket } from "./core/lock.js";
-import { grade } from "./core/reader.js";
-import { madeTable } from "./core/strength.js";
-import { DECISION } from "./core/tree.js";
+import { ARCHETYPES } from "../core/bots.js";
+import { gridLabel } from "../core/cards.js";
+import { analyze, bucketSummary, RIVER_BUCKETS, riverBucket } from "../core/lock.js";
+import { grade } from "../core/reader.js";
+import { madeTable } from "../core/strength.js";
+import { DECISION } from "../core/tree.js";
 
 let lab = null;
 

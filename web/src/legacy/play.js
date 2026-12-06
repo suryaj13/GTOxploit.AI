@@ -1,13 +1,14 @@
 // Play view: heads-up table vs archetype bots, hand recording, per-decision review.
-import { ARCHETYPES, botAct } from "./core/bots.js";
-import { COMBOS, gridLabel } from "./core/cards.js";
-import { BB, act, legal, newHand, pot } from "./core/holdem.js";
-import { posterior } from "./core/reader.js";
-import { record } from "./core/sim.js";
+import { ARCHETYPES, botAct } from "../core/bots.js";
+import { COMBOS, gridLabel } from "../core/cards.js";
+import { BB, act, legal, newHand, pot } from "../core/holdem.js";
+import { posterior } from "../core/reader.js";
+import { record } from "../core/sim.js";
 import { $, LABELS, addHand, bb, cardHTML, cardsInline, loadHands, pct, saveHands, signed, toast } from "./ui.js";
 
 const ORDER = ["tag", "station", "nit", "maniac", "balanced"];
 const BLOCK = 25;
+let hot = {};
 let s = null, villain = "tag", busy = false, worker = null, onHandsChanged = () => {}, lastRec = null, selDecision = -1, mysteryBlock = -1;
 
 export function initPlay({ grader, changed }) {
@@ -24,6 +25,12 @@ export function initPlay({ grader, changed }) {
     renderSession(); onHandsChanged();
   });
   renderSession();
+  // keyboard: F fold, C check/call, 1-3 bet sizes, A all-in (only while the table is on screen)
+  document.addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || !$("felt").offsetParent) return;
+    const b = hot[e.key.toLowerCase()];
+    if (b && b.isConnected) { e.preventDefault(); b.click(); }
+  });
 }
 
 export function startIfIdle() { if (!s) deal(); }
@@ -117,6 +124,7 @@ function render() {
 
 function renderActions() {
   const box = $("actions"), sizer = $("sizer");
+  hot = {};
   if (!s || s.done || s.toAct !== 0) { box.innerHTML = s && s.done ? `<span class="muted">${resultLine()}</span>` : `<span class="muted">villain is thinking…</span>`; sizer.style.display = "none"; return; }
   const L = legal(s), P = pot(s), btns = [];
   if (L.canFold) btns.push(`<button class="btn fold" data-a="fold">Fold</button>`);
@@ -133,10 +141,16 @@ function renderActions() {
       else for (const m of [2.5, 3.5]) sizes.push([`Raise ${bb(m * s.bet[1])}`, m * s.bet[1]]);
     }
     for (const [label, to] of sizes) if (to >= L.minRaiseTo && to < L.maxTo) btns.push(`<button class="btn agg" data-to="${Math.round(to)}">${label}</button>`);
-    btns.push(`<button class="btn agg" data-to="${L.maxTo}" style="border-color:#6b4fa8">All-in ${bb(L.maxTo)}</button>`);
+    btns.push(`<button class="btn agg" data-to="${L.maxTo}" data-allin="1" style="border-color:#6b4fa8">All-in ${bb(L.maxTo)}</button>`);
   }
   box.innerHTML = btns.join("");
-  box.querySelectorAll("button").forEach((b) => (b.onclick = () => (b.dataset.to ? heroAct({ type: "raise", to: +b.dataset.to }) : heroAct({ type: b.dataset.a }))));
+  let n = 0;
+  box.querySelectorAll("button").forEach((b) => {
+    b.onclick = () => (b.dataset.to ? heroAct({ type: "raise", to: +b.dataset.to }) : heroAct({ type: b.dataset.a }));
+    const key = b.dataset.a === "fold" ? "f" : b.dataset.a ? "c" : b.dataset.allin ? "a" : String(++n);
+    hot[key] = b;
+    b.insertAdjacentHTML("beforeend", `<kbd>${key.toUpperCase()}</kbd>`);
+  });
   if (L.canRaise && L.maxTo > L.minRaiseTo) {
     sizer.style.display = "flex";
     const r = $("size-range"); r.min = L.minRaiseTo; r.max = L.maxTo; r.step = 10; if (+r.value < L.minRaiseTo || +r.value > L.maxTo) r.value = L.minRaiseTo;

@@ -1,9 +1,9 @@
 // Review a typed hand: parse, grade each of your decisions against the chosen opponent type's
 // exact range, and recommend the decision you're stuck on.
-import { ARCHETYPES } from "./core/bots.js";
-import { BB } from "./core/holdem.js";
-import { EXAMPLE, parseHand } from "./core/parse.js";
-import { grade, posterior } from "./core/reader.js";
+import { ARCHETYPES } from "../core/bots.js";
+import { BB } from "../core/holdem.js";
+import { EXAMPLE, parseHand } from "../core/parse.js";
+import { grade, posterior } from "../core/reader.js";
 import { advice, drawRange } from "./play.js";
 import { $, bb, cardsInline, pct, signed } from "./ui.js";
 
@@ -70,7 +70,7 @@ function recommendation(d, prof) {
     why = `Betting ${bb(d.betSize)}: a ${prof.name} folds ${pct(d.fold)}, calls ${pct(d.callP)} → ${signed(d.evBet / BB, 2)}bb. Checking ≈ ${signed(d.evCheck / BB, 2)}bb. Your equity vs their range: ${pct(d.eq, 1)}.`;
   }
   const good = pick !== "FOLD" && pick !== "CHECK";
-  return `<div class="card" style="margin:0 0 10px;border-color:${good ? "#2f8a66" : "#2d4f8a"}"><div class="muted" style="font-size:11px;letter-spacing:.08em;text-transform:uppercase">vs a ${prof.name}, the play is</div>
+  return `<div class="card" style="margin:0 0 10px;border-color:${good ? "#2f8a66" : "#2d4f8a"}"><div class="muted" style="font-size:12.5px">Against a ${prof.name}, the play is</div>
     <div style="font:800 30px var(--mono);color:${good ? "var(--mint)" : "#8fb4ff"};margin:2px 0 6px">${pick}</div><div style="font-size:13px;color:#c7d0db">${why}</div>
     <div class="dim" style="font-size:11.5px;margin-top:6px">${d.street === 3 ? "River: exact against their range." : "Before the river this counts only the current street (no implied odds)."} Try other opponent types above: the answer often flips.</div></div>`;
 }

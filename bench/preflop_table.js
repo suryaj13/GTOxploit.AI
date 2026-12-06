@@ -1,8 +1,8 @@
 // Monte Carlo heads-up equity of each of the 169 starting-hand classes vs a random hand.
-// node bench/preflop_table.js → docs/core/preflop-table.js
+// node bench/preflop_table.js → web/src/core/preflop-table.js
 import { writeFileSync } from "node:fs";
-import { COMBOS, evaluate, gridLabel } from "../docs/core/cards.js";
-import { mulberry32 } from "../docs/core/holdem.js";
+import { COMBOS, evaluate, gridLabel } from "../web/src/core/cards.js";
+import { mulberry32 } from "../web/src/core/holdem.js";
 const rng = mulberry32(7), N = 20000;
 const classes = new Map();
 COMBOS.forEach(([a, b], i) => { const l = gridLabel(i); if (!classes.has(l)) classes.set(l, [a, b]); });
@@ -17,6 +17,6 @@ for (const [label, [a, b]] of classes) {
   }
   out[label] = +(w / N).toFixed(4);
 }
-writeFileSync("docs/core/preflop-table.js", "// heads-up equity vs a random hand, 20k Monte Carlo trials per class (bench/preflop_table.js)\nexport const PREFLOP_EQUITY = " + JSON.stringify(out) + ";\n");
+writeFileSync("web/src/core/preflop-table.js", "// heads-up equity vs a random hand, 20k Monte Carlo trials per class (bench/preflop_table.js)\nexport const PREFLOP_EQUITY = " + JSON.stringify(out) + ";\n");
 const sorted = Object.entries(out).sort((a, b) => b[1] - a[1]);
 console.log(sorted.slice(0, 5), sorted.slice(-3));

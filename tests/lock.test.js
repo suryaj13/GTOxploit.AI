@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { analyze, PROFILES, SPOTS, bucketSummary } from "../docs/core/lock.js";
-import { comboStr } from "../docs/core/cards.js";
+import { analyze, PROFILES, SPOTS, bucketSummary } from "../web/src/core/lock.js";
+import { comboStr } from "../web/src/core/cards.js";
 
 const allBuckets = (f) => ({ name: "custom", sizing: "small", strong: f, good: f, weak: f, air: f });
 const rootStrat = (r, which = "br") => {
