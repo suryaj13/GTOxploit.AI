@@ -11,7 +11,7 @@ const STEPS = [
 ];
 const WHY = [
   ["500 hands of results is mostly luck.", "Heads-up swings are about ±22bb per hand, so after 500 hands your win rate is only known to within about ±200 bb/100."],
-  ["Decisions are measurable now.", "Every bot is an explicit strategy, so after each action GTOxploit computes the opponent's exact range by Bayes' rule, then your equity against it, the price you were getting, and how that range responds to a bet."],
+  ["Decisions are measurable now.", "Every bot is an explicit strategy, so after each action max-exploit computes the opponent's exact range by Bayes' rule, then your equity against it, the price you were getting, and how that range responds to a bet."],
   ["Leaks are repeated, costly decisions.", "Mistakes are grouped by street, type and opponent, and ranked by total cost. Frequency stats are compared against the reference player's measured stats."],
 ];
 
@@ -21,7 +21,7 @@ export function Home({ go }: { go: (id: string) => void }) {
       <div className="grid items-center gap-x-12 gap-y-8 py-9 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:py-12">
         <div className="min-w-0">
           <h1 className="text-balance text-[clamp(32px,4.4vw,52px)] font-semibold leading-[1.05] tracking-[-0.03em]">Find out how you actually play, and how to beat everyone else.</h1>
-          <p className="mt-4 max-w-[58ch] text-[17px] leading-relaxed text-text-secondary">Play heads-up against five player types. GTOxploit reads your strategy from your hands, grades every decision against the opponent's <span className="text-text-primary">exact range</span>, and ranks your leaks by how many big blinds they cost. Then a solver <span className="text-text-primary">node-locks</span> any opponent, you included, to show the maximum-exploit line.</p>
+          <p className="mt-4 max-w-[58ch] text-[17px] leading-relaxed text-text-secondary">Play heads-up against five player types. max-exploit reads your strategy from your hands, grades every decision against the opponent's <span className="text-text-primary">exact range</span>, and ranks your leaks by how many big blinds they cost. Then a solver <span className="text-text-primary">node-locks</span> any opponent, you included, to show the maximum-exploit line.</p>
           <div className="mt-6 flex flex-wrap gap-2.5">
             <Button onClick={() => go("play")}>Start playing</Button>
             <Button variant="secondary" onClick={() => loadDemo()}>See a sample profile (300 hands)</Button>

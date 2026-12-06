@@ -4,7 +4,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 MUT, FG, GR = "#8b949e", "#e6edf3", "#30363d"
 fig = plt.figure(figsize=(12.8, 4.0), facecolor="#0d1117")
-fig.text(0.05, 0.72, "GTOxploit", fontsize=50, fontweight="bold", color=FG)
+fig.text(0.05, 0.72, "max-exploit", fontsize=50, fontweight="bold", color=FG)
 fig.text(0.05, 0.56, "how you play, and how to beat everyone else", fontsize=21, color=MUT)
 fig.text(0.05, 0.40, "Bayesian range reading · leak grading · node-locked CFR", fontsize=13.5, color="#58a6ff", family="DejaVu Sans Mono")
 fig.text(0.05, 0.13, "5", fontsize=46, fontweight="bold", color="#7ee2b8")

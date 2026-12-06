@@ -1,6 +1,8 @@
-# GTOxploit
+# max-exploit
 
-**Find out how you actually play poker, and how to beat everyone else.** Play heads-up against five player types. GTOxploit derives your strategy from your hands, grades every decision against the opponent's *exact* range, and ranks your leaks by what they cost in bb/100. Then a CFR solver **node-locks** any opponent, you included, and solves for the maximum-exploit line.
+**Find out how you actually play poker, and how to beat everyone else.** Play heads-up against five player types. max-exploit derives your strategy from your hands, grades every decision against the opponent's *exact* range, and ranks your leaks by what they cost in bb/100. Then a CFR solver **node-locks** any opponent, you included, and solves for the maximum-exploit line.
+
+> **This is my cornerstone project.** It is where most of what I've been building meets: the range-vs-range CFR solver from [nano-solver](https://github.com/suryaj13/nano-solver), exact Bayesian range reading and equity, opponent models as explicit policies, node locking, and the habit of grading decisions with numbers instead of results. (It was called GTOxploit until December 2026.)
 
 **[▶ open it live](https://suryaj13.github.io/max-exploit/)** · runs entirely in your browser · no account, no server
 

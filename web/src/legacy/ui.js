@@ -28,6 +28,7 @@ export function actionColors(labels) {
 export function toast(msg, ms = 2600) { const t = $("toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(t._h); t._h = setTimeout(() => (t.style.display = "none"), ms); }
 
 // ---- storage ----
+// the key keeps the old project name so hands saved before the rename still load
 const KEY = "gtoxploit.hands.v1";
 let mem = null;
 export function loadHands() {
